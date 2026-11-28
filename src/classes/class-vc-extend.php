@@ -43,7 +43,7 @@ class NK_AWB_VC_Extend {
     public function init_hooks() {
         add_filter( 'vc_shortcode_content_filter', array( $this, 'mark_row_background' ), 10, 3 );
         add_filter( 'vc_shortcode_output', array( $this, 'vc_shortcode_output_filter' ), 10, 3 );
-        add_action( 'admin_init', array( $this, 'vc_shortcode_extend_prepare' ) );
+        add_action( 'vc_after_init', array( $this, 'vc_shortcode_extend_prepare' ) );
         add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts' ) );
     }
 
