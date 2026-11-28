@@ -177,10 +177,13 @@ export function RenderInspectorControls(props) {
     mouseParallaxSpeed,
   } = attributes;
 
+  const showFeaturedImage =
+    useFeaturedImage && (type === 'image' || type === 'video' || type === 'yt_vm_video');
+
   // featuredImage
   const { imageSizes, featuredImageId, featuredImageUrl } = useSelect(
     (select) => {
-      const { getEditedPostAttribute } = select('core/editor') || {};
+      const { getEditedPostAttribute } = showFeaturedImage ? select('core/editor') || {} : {};
       const blockEditor = select('core/block-editor');
       const editorSettings = blockEditor.getSettings();
       const { getEntityRecord } = select('core');
@@ -206,7 +209,7 @@ export function RenderInspectorControls(props) {
 
       return result;
     },
-    [imageSize]
+    [imageSize, showFeaturedImage]
   );
 
   return (
@@ -721,10 +724,13 @@ export function RenderEditorPreview({ attributes, clientId }) {
     backgroundColor,
   } = attributes;
 
+  const showFeaturedImage =
+    useFeaturedImage && (type === 'image' || type === 'video' || type === 'yt_vm_video');
+
   // featuredImage
   const { selectedImageUrl, featuredImageId, featuredImageUrl } = useSelect(
     (select) => {
-      const { getEditedPostAttribute } = select('core/editor') || {};
+      const { getEditedPostAttribute } = showFeaturedImage ? select('core/editor') || {} : {};
       const { getEntityRecord } = select('core');
       const featuredImage = getEditedPostAttribute
         ? getEditedPostAttribute('featured_media')
@@ -755,7 +761,7 @@ export function RenderEditorPreview({ attributes, clientId }) {
 
       return result;
     },
-    [image, imageSize]
+    [image, imageSize, showFeaturedImage]
   );
 
   let previewHTML = '';
