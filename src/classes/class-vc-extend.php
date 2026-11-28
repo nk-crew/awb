@@ -117,7 +117,12 @@ class NK_AWB_VC_Extend {
      * @return string
      */
     public function mark_row_background( $content, $shortcode, $attr = null ) {
-        if ( 'vc_row' === $shortcode && ( null === $attr || ! empty( $attr['awb_type'] ) ) ) {
+        // WPBakery keeps existing row children when it applies a frontend editor update.
+        if (
+            'vc_row' === $shortcode &&
+            ( null === $attr || ! empty( $attr['awb_type'] ) ) &&
+            ! ( function_exists( 'vc_is_page_editable' ) && vc_is_page_editable() )
+        ) {
             $content .= self::ROW_BACKGROUND_MARKER;
         }
         return $content;
