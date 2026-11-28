@@ -53,10 +53,16 @@ class NK_AWB_Shortcode {
      *
      * @param array  $atts - shortcode attributes.
      * @param string $content - shortcode content.
+     * @param string $shortcode - shortcode tag.
      *
      * @return string
      */
-    public static function get_shortcode_out( $atts = array(), $content = null ) {
+    public static function get_shortcode_out( $atts = array(), $content = null, $shortcode = '' ) {
+        // WPBakery moves the children of the container anchor's parent when applying an edit.
+        if ( 'nk_awb' === $shortcode && function_exists( 'vc_is_page_editable' ) && vc_is_page_editable() ) {
+            $content = '<div class="nk-awb-wrap-content">' . $content . '</div>';
+        }
+
         return self::render( $atts, $content, true );
     }
 
