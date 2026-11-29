@@ -39,3 +39,7 @@ NPM commands to work with linting:
 - `npm run css-lint-fix` to automatically fix some of the `stylelint` errors
 
 All linters compatible with the modern IDE and code editors.
+
+## Changelog notes
+
+See [Changelog notes](.changeset/README.md) for adding and previewing notes for future releases.
