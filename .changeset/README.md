@@ -1,5 +1,7 @@
 # Changelog notes
 
+The examples use Node.js 22 and npm with `npm exec` support.
+
 Add a short English note for each change people will notice. Include it in the
 pull request that makes the change. Open a terminal at the repository root and
 run:
