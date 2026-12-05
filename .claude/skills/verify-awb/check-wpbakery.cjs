@@ -2,9 +2,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const wp = process.argv[2];
+const [wp, url] = process.argv.slice(2);
 const { chromium } = require(path.join(wp, 'pw/node_modules/playwright'));
-const url = `http://localhost:${process.env.AWB_WP_PORT || 8890}`;
 const pass = fs.readFileSync(path.join(wp, 'admin-password'), 'utf8').trim();
 const id = fs.readFileSync(path.join(wp, 'page-id'), 'utf8').trim();
 
@@ -79,15 +78,24 @@ function report(step, state) {
     );
     window.vc.edit_element_block_view.render(row);
   });
+  await page.waitForFunction(() => window.vc.edit_element_block_view.panelInit);
+  await page.evaluate(() => {
+    const color = `#${Math.floor(Math.random() * 0xffffff)
+      .toString(16)
+      .padStart(6, '0')}`;
+    window.vc.edit_element_block_view.$el.find('[name="awb_color"]').val(color).trigger('change');
+  });
+  const action = (name) => (r) => (r.request().postData() || '').includes(`action=${name}`);
+  const rerender = page.waitForResponse(action('vc_load_shortcode'));
   await page.click('[data-vc-ui-element="button-save"]:visible');
-  await page.waitForTimeout(3000);
+  await rerender;
+  await frame.waitForSelector('.vc_row > .nk-awb-wrap.nk-awb-rendered');
+  await page.waitForTimeout(1000);
   report('editor after Save Changes', await check(frame));
 
+  const saved = page.waitForResponse(action('vc_save'));
   await page.click('#vc_button-update:visible');
-  await page.waitForResponse(
-    (r) => r.url().includes('admin-ajax.php') || r.url().includes('post.php')
-  );
-  await page.waitForTimeout(2000);
+  if (!(await saved).ok()) throw new Error(`Update failed: HTTP ${(await saved).status()}`);
   await page.goto(`${url}/?page_id=${id}`);
   report('page after Update', await check(page));
 

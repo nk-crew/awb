@@ -7,7 +7,7 @@ root=$(git rev-parse --show-toplevel)
 key=$(printf '%s' "$root" | shasum | cut -c1-8)
 tmp="${TMPDIR:-/tmp}"
 wp="${AWB_WP_DIR:-${tmp%/}/awb-wp-$key}"
-port="${AWB_WP_PORT:-8890}"
+if [[ -f "$wp/port" ]]; then port=$(cat "$wp/port"); else port="${AWB_WP_PORT:-$((8800 + 16#${key:0:4} % 100))}"; fi
 url="http://localhost:$port"
 zip="${WPBAKERY_ZIP:-}"
 
@@ -16,7 +16,9 @@ running() { [[ -f "$wp/server.pid" ]] && kill -0 "$(cat "$wp/server.pid")" 2>/de
 setup() {
   [[ -f "$zip" ]] || { echo "Set WPBAKERY_ZIP to the WPBakery plugin zip (licensed, not in this repository)" >&2; exit 1; }
   [[ -f "$root/dist/advanced-backgrounds/advanced-backgrounds.php" ]] || { echo "Run npm run build first" >&2; exit 1; }
+  rm -rf "$wp/site" "$wp/ready"
   mkdir -p "$wp"
+  echo "$port" > "$wp/port"
   curl -fsSL https://wordpress.org/latest.zip -o "$wp/wordpress.zip"
   unzip -q "$wp/wordpress.zip" -d "$wp" && mv "$wp/wordpress" "$wp/site"
   curl -fsSL https://downloads.wordpress.org/plugin/sqlite-database-integration.zip -o "$wp/sqlite.zip"
@@ -59,16 +61,18 @@ EOF
     ) );
   ' "$wp/site" "$(cat "$wp/admin-password")" > "$wp/page-id"
   npm install --prefix "$wp/pw" --no-audit --no-fund --silent playwright@1.58
+  touch "$wp/ready"
 }
 
 case "${1:-}" in
   start)
     if running; then echo "reused $url"; exit 0; fi
-    [[ -f "$wp/site/wp-config.php" ]] || setup
+    [[ -f "$wp/ready" ]] || setup
+    if curl -s "$url" -o /dev/null; then echo "Port $port is taken by another server" >&2; exit 1; fi
     nohup php -S "localhost:$port" -t "$wp/site" > "$wp/server.log" 2>&1 &
     echo $! > "$wp/server.pid"
     for _ in $(seq 50); do curl -fsS "$url/wp-login.php" -o /dev/null 2>/dev/null && break; sleep 0.2; done
-    curl -fsS "$url/wp-login.php" -o /dev/null
+    running && curl -fsS "$url/wp-login.php" -o /dev/null || { cat "$wp/server.log" >&2; exit 1; }
     echo "started $url  user admin  password $wp/admin-password"
     ;;
   stop)
@@ -80,7 +84,7 @@ case "${1:-}" in
     fi
     rm -f "$wp/server.pid"
     ;;
-  check) node "$root/.claude/skills/verify-awb/check-wpbakery.cjs" "$wp" ;;
+  check) node "$root/.claude/skills/verify-awb/check-wpbakery.cjs" "$wp" "$url" ;;
   path) echo "$wp" ;;
   *) echo "Usage: $0 start | check | stop | path" >&2; exit 2 ;;
 esac
