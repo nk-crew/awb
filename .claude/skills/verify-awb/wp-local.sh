@@ -16,7 +16,7 @@ running() { [[ -f "$wp/server.pid" ]] && kill -0 "$(cat "$wp/server.pid")" 2>/de
 setup() {
   [[ -f "$zip" ]] || { echo "Set WPBAKERY_ZIP to the WPBakery plugin zip (licensed, not in this repository)" >&2; exit 1; }
   [[ -f "$root/dist/advanced-backgrounds/advanced-backgrounds.php" ]] || { echo "Run npm run build first" >&2; exit 1; }
-  rm -rf "$wp/site" "$wp/ready"
+  rm -rf "$wp/site" "$wp/wordpress" "$wp/ready"
   mkdir -p "$wp"
   echo "$port" > "$wp/port"
   curl -fsSL https://wordpress.org/latest.zip -o "$wp/wordpress.zip"
@@ -67,8 +67,11 @@ EOF
 case "${1:-}" in
   start)
     if running; then echo "reused $url"; exit 0; fi
+    if curl -s "$url" -o /dev/null; then
+      echo "Port $port is taken by another server. Delete $wp and start again with AWB_WP_PORT set to a free port." >&2
+      exit 1
+    fi
     [[ -f "$wp/ready" ]] || setup
-    if curl -s "$url" -o /dev/null; then echo "Port $port is taken by another server" >&2; exit 1; fi
     nohup php -S "localhost:$port" -t "$wp/site" > "$wp/server.log" 2>&1 &
     echo $! > "$wp/server.pid"
     for _ in $(seq 50); do curl -fsS "$url/wp-login.php" -o /dev/null 2>/dev/null && break; sleep 0.2; done

@@ -79,24 +79,32 @@ function report(step, state) {
     window.vc.edit_element_block_view.render(row);
   });
   await page.waitForFunction(() => window.vc.edit_element_block_view.panelInit);
-  await page.evaluate(() => {
-    const color = `#${Math.floor(Math.random() * 0xffffff)
-      .toString(16)
-      .padStart(6, '0')}`;
-    window.vc.edit_element_block_view.$el.find('[name="awb_color"]').val(color).trigger('change');
-  });
+  const color = `#${Math.floor(Math.random() * 0xffffff)
+    .toString(16)
+    .padStart(6, '0')}`;
+  await page.evaluate((value) => {
+    window.vc.edit_element_block_view.$el.find('[name="awb_color"]').val(value).trigger('change');
+  }, color);
+  const hasColor = (value) =>
+    [...document.querySelectorAll('.vc_row > .nk-awb-wrap.nk-awb-rendered')].some((e) =>
+      e.outerHTML.includes(value)
+    );
   const action = (name) => (r) => (r.request().postData() || '').includes(`action=${name}`);
   const rerender = page.waitForResponse(action('vc_load_shortcode'));
   await page.click('[data-vc-ui-element="button-save"]:visible');
   await rerender;
-  await frame.waitForSelector('.vc_row > .nk-awb-wrap.nk-awb-rendered');
+  await frame.waitForFunction(hasColor, color);
   await page.waitForTimeout(1000);
   report('editor after Save Changes', await check(frame));
 
   const saved = page.waitForResponse(action('vc_save'));
   await page.click('#vc_button-update:visible');
-  if (!(await saved).ok()) throw new Error(`Update failed: HTTP ${(await saved).status()}`);
+  await saved;
   await page.goto(`${url}/?page_id=${id}`);
+  await page.waitForFunction(hasColor, color, { timeout: 5000 }).catch(() => {
+    failed = true;
+    console.log('fail Update: the published page lacks the color set in Save Changes');
+  });
   report('page after Update', await check(page));
 
   if (errors.length) {
