@@ -30,7 +30,7 @@ node .changeset/preview.mjs
 ```
 
 The preview prints Markdown and keeps the notes and version files intact.
-Use it as a draft for the changelog in the WordPress readme.
+Use it as a draft for `CHANGELOG.md` and the WordPress readme.
 During the separately approved release, remove the notes included in the
 release changelog. Follow the existing WordPress release process for versioning
 and publishing.

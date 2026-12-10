@@ -67,6 +67,8 @@ The manual installation method involves downloading our AWB plugin and uploading
 
 ## Changelog
 
+**[See the full, up-to-date changelog](https://github.com/nk-crew/awb/blob/master/CHANGELOG.md)**
+
 = 1.13.1 - Nov 17, 2026 =
 
 * added WordPress 7.2 compatibility
@@ -497,3 +499,5 @@ The manual installation method involves downloading our AWB plugin and uploading
 = 1.0.0 =
 
 * Initial Release
+
+The full history is in the [CHANGELOG.md](https://github.com/nk-crew/awb/blob/master/CHANGELOG.md) file.
