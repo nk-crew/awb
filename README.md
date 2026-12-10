@@ -43,3 +43,11 @@ All linters compatible with the modern IDE and code editors.
 ## Changelog notes
 
 See [Changelog notes](.changeset/README.md) for adding and previewing notes for future releases.
+
+## WordPress.org changelog
+
+Keep full release notes in `CHANGELOG.md`, and add the same entry to the Changelog section of
+`src/readme.md`. Then run `npm run changelog:trim`. It keeps whole recent releases under the
+4,950-word target and preserves the archive link. The newest release can use the full 5,000-word
+WordPress.org limit, including the link. `npm run lint:readme` checks the section, and a `v*` tag
+deploys only when the check passes.
