@@ -3,6 +3,23 @@ import { debounce } from 'throttle-debounce';
 import { on } from '../utils/events';
 
 /**
+ * Check if the browser already chose a file that is large enough.
+ *
+ * @param {HTMLImageElement} $img  - image.
+ * @param {number}           width - displayed width in CSS pixels.
+ * @return {boolean} - is the file large enough.
+ */
+function hasLargeEnoughFile($img, width) {
+  return $img.srcset.split(', ').some((candidate) => {
+    const [url, descriptor] = candidate.trim().split(/\s+/);
+
+    return (
+      url === $img.currentSrc && parseInt(descriptor, 10) >= width * (window.devicePixelRatio || 1)
+    );
+  });
+}
+
+/**
  * Srcset fix with object-fit: cover.
  *
  * Reasons:
@@ -32,8 +49,11 @@ function srcsetFix($images) {
           calculatedWidth = parseInt(($img.clientHeight * imgWidth) / imgHeight, 10);
         }
 
-        // Make changes only if value changed to prevent image force reload.
-        if ($img.getAttribute('sizes') !== `${calculatedWidth}px`) {
+        // Make changes only if a larger file is needed to prevent loading the image twice.
+        if (
+          $img.getAttribute('sizes') !== `${calculatedWidth}px` &&
+          !hasLargeEnoughFile($img, calculatedWidth)
+        ) {
           $img.setAttribute('sizes', `${calculatedWidth}px`);
 
           // Support for some popular Lazy Loading attributes.

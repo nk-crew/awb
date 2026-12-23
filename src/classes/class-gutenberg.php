@@ -90,6 +90,7 @@ class NK_AWB_Gutenberg {
     /**
      * Renders the block on server.
      * Adds Featured Image when useFeaturedImage is true.
+     * Sets the image size a full height background needs.
      *
      * @param array  $attributes The block attributes.
      * @param string $content    The block rendered content.
@@ -97,10 +98,22 @@ class NK_AWB_Gutenberg {
      * @return string
      */
     public function render_block( $attributes, $content ) {
-        if ( 'image' !== $attributes['type'] || false === $attributes['useFeaturedImage'] ) {
-            return $content;
+        if ( 'image' === $attributes['type'] && false !== $attributes['useFeaturedImage'] ) {
+            $content = $this->add_featured_image( $attributes, $content );
         }
 
+        return $this->add_full_height_image_sizes( $attributes, $content );
+    }
+
+    /**
+     * Adds Featured Image to the background.
+     *
+     * @param array  $attributes The block attributes.
+     * @param string $content    The block rendered content.
+     *
+     * @return string
+     */
+    private function add_featured_image( $attributes, $content ) {
         $regex = '/<div class="nk-awb-inner"[^>]*(>)/';
 
         preg_match( $regex, $content, $matches, PREG_OFFSET_CAPTURE );
@@ -136,6 +149,48 @@ class NK_AWB_Gutenberg {
         $content = preg_replace( $regex, $matches[0][0] . $image, $content, 1 );
 
         return $content;
+    }
+
+    /**
+     * Sets `sizes` of a background that covers a full height block.
+     * WordPress expects an image as wide as the block. On a tall screen a covering image is wider,
+     * so the browser would load a small file first and a larger one after the script fixes `sizes`.
+     *
+     * @param array  $attributes The block attributes.
+     * @param string $content    The block rendered content.
+     *
+     * @return string
+     */
+    private function add_full_height_image_sizes( $attributes, $content ) {
+        if (
+            'color' === $attributes['type'] ||
+            ! $attributes['fullHeight'] ||
+            'cover' !== $attributes['imageBackgroundSize'] ||
+            ! ( $attributes['imageTag'] || $attributes['useFeaturedImage'] )
+        ) {
+            return $content;
+        }
+
+        $processor = new WP_HTML_Tag_Processor( $content );
+
+        if (
+            ! $processor->next_tag( array( 'class_name' => 'nk-awb-inner' ) ) ||
+            ! $processor->next_tag() ||
+            'IMG' !== $processor->get_tag()
+        ) {
+            return $content;
+        }
+
+        $width  = (int) $processor->get_attribute( 'width' );
+        $height = (int) $processor->get_attribute( 'height' );
+
+        if ( ! $width || ! $height ) {
+            return $content;
+        }
+
+        $processor->set_attribute( 'sizes', 'max(100vw, ' . round( 100 * $width / $height ) . 'vh)' );
+
+        return $processor->get_updated_html();
     }
 
     /**
