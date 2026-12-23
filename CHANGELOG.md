@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+= 1.13.2 - Dec 24, 2026 =
+
+* improved scroll performance on pages with several parallax backgrounds
+* reduced the work background scripts do on a page: mouse parallax no longer runs a timer or tracks scrolling, and stretched backgrounds and image sizes adapt to a new window size in one step
+* fixed the page layout jumping when a background video starts playing
+* fixed background images loading twice, in a small and in a large size
+* fixed WPBakery row backgrounds appearing only after the scripts load
+* fixed WPBakery row backgrounds disappearing in the frontend editor after a row is edited
+* fixed the content of the AWB element being lost in the WPBakery frontend editor after its settings are saved
+* fixed stretched backgrounds keeping their old width after a window resize when the background of a WPBakery column was removed from the page
+* fixed full width previews inside a Ghost Kit grid in the block editor
+* fixed errors in the admin with jQuery 4
+* updated Jarallax to 3.2.1 and Video Worker to 3.1.1
+
 = 1.13.1 - Nov 17, 2026 =
 
 * added WordPress 7.2 compatibility
