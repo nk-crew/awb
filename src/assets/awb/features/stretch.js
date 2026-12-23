@@ -127,8 +127,8 @@ function stretch() {
         return;
       }
 
-      // The position of a background inside another one depends on the outer margins.
-      if ($el.parentNode.closest('.nk-awb-wrap')) {
+      // Margins of an outer background may move the ones nested in the same block.
+      if (changes.some((change) => change.$el.parentNode.contains($el))) {
         applyChanges();
       }
 

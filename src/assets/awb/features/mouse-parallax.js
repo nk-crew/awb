@@ -18,7 +18,8 @@ let parallaxMouseFirstRun = 1;
 function updateRects() {
   $parallaxMouseList.forEach(($el) => {
     if ($el.awbMouseData.is_in_viewport) {
-      $el.awbMouseData.rect = $el.parentNode.getBoundingClientRect();
+      // The element has no parent when its background was just replaced on the page.
+      $el.awbMouseData.rect = ($el.parentNode || $el).getBoundingClientRect();
     }
   });
 }
