@@ -40,6 +40,8 @@ function srcsetFix($images) {
     return;
   }
 
+  const changes = [];
+
   $images.forEach(($img) => {
     const CSS = window.getComputedStyle($img, null);
 
@@ -59,17 +61,22 @@ function srcsetFix($images) {
           $img.getAttribute('sizes') !== `${calculatedWidth}px` &&
           !hasLargeEnoughFile($img, calculatedWidth)
         ) {
-          $img.setAttribute('sizes', `${calculatedWidth}px`);
-
-          // Support for some popular Lazy Loading attributes.
-          if ($img.getAttribute('data-sizes')) {
-            $img.setAttribute('data-sizes', `${calculatedWidth}px`);
-          }
-          if ($img.getAttribute('data-lazy-sizes')) {
-            $img.setAttribute('data-lazy-sizes', `${calculatedWidth}px`);
-          }
+          changes.push({ $img, sizes: `${calculatedWidth}px` });
         }
       }
+    }
+  });
+
+  // Write after measuring every image, because a read after each write makes the browser redo the layout.
+  changes.forEach(({ $img, sizes }) => {
+    $img.setAttribute('sizes', sizes);
+
+    // Support for some popular Lazy Loading attributes.
+    if ($img.getAttribute('data-sizes')) {
+      $img.setAttribute('data-sizes', sizes);
+    }
+    if ($img.getAttribute('data-lazy-sizes')) {
+      $img.setAttribute('data-lazy-sizes', sizes);
     }
   });
 }
