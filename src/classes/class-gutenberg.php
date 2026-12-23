@@ -175,7 +175,7 @@ class NK_AWB_Gutenberg {
 
         if (
             ! $processor->next_tag( array( 'class_name' => 'nk-awb-inner' ) ) ||
-            ! $processor->next_tag() ||
+            ! $processor->next_tag( array( 'tag_closers' => 'visit' ) ) ||
             'IMG' !== $processor->get_tag()
         ) {
             return $content;
@@ -188,7 +188,7 @@ class NK_AWB_Gutenberg {
             return $content;
         }
 
-        $processor->set_attribute( 'sizes', 'max(100vw, ' . round( 100 * $width / $height ) . 'vh)' );
+        $processor->set_attribute( 'sizes', 'max(min(100vw, ' . $width . 'px), ' . round( 100 * $width / $height ) . 'vh)' );
 
         return $processor->get_updated_html();
     }

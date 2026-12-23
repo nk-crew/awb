@@ -10,6 +10,11 @@ import { on } from '../utils/events';
  * @return {boolean} - is the file large enough.
  */
 function hasLargeEnoughFile($img, width) {
+  // The file failed to load, another one may work.
+  if ($img.complete && !$img.naturalWidth) {
+    return false;
+  }
+
   return $img.srcset.split(', ').some((candidate) => {
     const [url, descriptor] = candidate.trim().split(/\s+/);
 
