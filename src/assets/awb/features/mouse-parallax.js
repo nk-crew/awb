@@ -23,19 +23,15 @@ function updateRects() {
   });
 }
 
-const throttledUpdateRects = throttle(200, updateRects);
-setInterval(updateRects, 3000);
-
-window.addEventListener('resize', throttledUpdateRects, { passive: true });
-window.addEventListener('orientationchange', throttledUpdateRects, { passive: true });
-window.addEventListener('load', throttledUpdateRects, { passive: true });
-document.addEventListener('scroll', throttledUpdateRects, { passive: true });
-
 // run parallax animation
 function parallaxMouseRun(x, y, deviceOrientation) {
   let data;
   let itemX;
   let itemY;
+
+  if (!deviceOrientation) {
+    updateRects();
+  }
 
   $parallaxMouseList.forEach(($el) => {
     data = $el.awbMouseData;
@@ -87,10 +83,6 @@ const visibilityObserver = new IntersectionObserver(
     entries.forEach((entry) => {
       if (entry.target.awbMouseData) {
         entry.target.awbMouseData.is_in_viewport = entry.isIntersecting;
-
-        if (entry.isIntersecting) {
-          throttledUpdateRects();
-        }
       }
     });
   },
@@ -138,7 +130,6 @@ function prepareMouseParallax($el) {
   $inner.awbMouseData = {
     // is_in_viewport: isInViewport($el) ? isVisible($el) : 0,
     is_in_viewport: 0,
-    rect: $el.getBoundingClientRect(),
     size,
     speed: speed / 1000,
   };
