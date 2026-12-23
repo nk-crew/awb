@@ -1,7 +1,7 @@
 {
   "name": "advanced-backgrounds",
   "title": "Advanced WordPress Backgrounds",
-  "version": "1.13.1",
+  "version": "1.13.2",
   "description": "Parallax, Video, Images Backgrounds",
   "license": "GPL-2.0",
   "author": "nK <https://nkdev.info>",
@@ -49,7 +49,7 @@
     "conditionize": "^1.0.6",
     "deep-assign": "^3.0.0",
     "deep-equal": "^2.2.3",
-    "jarallax": "^3.2.0",
+    "jarallax": "^3.2.1",
     "shorthash": "0.0.2",
     "throttle-debounce": "^5.0.2",
     "video-worker": "^3.1.1"
