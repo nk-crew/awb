@@ -114,9 +114,7 @@ class NK_AWB_Gutenberg {
      * @return string
      */
     private function add_featured_image( $attributes, $content ) {
-        $regex = '/<div class="nk-awb-inner"[^>]*(>)/';
-
-        preg_match( $regex, $content, $matches, PREG_OFFSET_CAPTURE );
+        preg_match( '/<div class="nk-awb-inner"[^>]*>/', $content, $matches, PREG_OFFSET_CAPTURE );
 
         if ( ! isset( $matches[0][0] ) ) {
             return $content;
@@ -146,9 +144,7 @@ class NK_AWB_Gutenberg {
             return $content;
         }
 
-        $content = preg_replace( $regex, $matches[0][0] . $image, $content, 1 );
-
-        return $content;
+        return substr_replace( $content, $image, $matches[0][1] + strlen( $matches[0][0] ), 0 );
     }
 
     /**

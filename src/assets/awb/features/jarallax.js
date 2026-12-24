@@ -40,7 +40,10 @@ function prepareJarallax($el) {
     videoStartTime = parseFloat($el.getAttribute('data-awb-video-start-time')) || 0;
     videoEndTime = parseFloat($el.getAttribute('data-awb-video-end-time')) || 0;
     videoVolume = parseFloat($el.getAttribute('data-awb-video-volume')) || 0;
-    videoYoutubeNoCookie = $el.getAttribute('data-awb-video-youtube-no-cookie') === 'true';
+    // The shortcode saves the first attribute, the block the second.
+    videoYoutubeNoCookie =
+      $el.getAttribute('data-awb-video-youtube-no-cookie') === 'true' ||
+      $el.getAttribute('data-awb-video-youtube-host') === 'https://www.youtube-nocookie.com';
     videoLoop = $el.getAttribute('data-awb-video-loop') !== 'false';
     videoAlwaysPlay = $el.getAttribute('data-awb-video-always-play') === 'true';
     videoMobile =
@@ -104,6 +107,12 @@ function prepareJarallax($el) {
   }
 
   const $inner = $el.querySelector(':scope > .nk-awb-inner');
+
+  // An overlay without an image or a video.
+  if (!$inner) {
+    return;
+  }
+
   const $pictureImg = $inner.querySelector('picture .jarallax-img');
 
   if ($pictureImg) {
