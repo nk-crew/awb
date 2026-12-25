@@ -615,7 +615,9 @@ export function RenderInspectorControls(props) {
               <PanelBody
                 title={
                   __('Parallax') +
-                  (parallax && parallaxSpeed !== '' ? ` (${parallax} ${parallaxSpeed})` : '')
+                  (parallax && (parallaxSpeed ?? '') !== ''
+                    ? ` (${parallax} ${parallaxSpeed})`
+                    : '')
                 }
                 initialOpen={false}
               >

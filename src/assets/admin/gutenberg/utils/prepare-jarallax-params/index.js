@@ -1,3 +1,5 @@
+import metadata from '../../block.json';
+
 /**
  * Prepare params for jarallax init.
  *
@@ -56,9 +58,12 @@ export default function prepareJarallaxParams(attrs) {
   if (attrs.type !== 'color' && attrs.parallax) {
     result.parallax = attrs.parallax;
 
-    // We have to check for undefined, because 0 value is also valid.
-    if (typeof attrs.parallaxSpeed !== 'undefined' && attrs.parallaxSpeed !== '') {
-      result.parallaxSpeed = attrs.parallaxSpeed;
+    // An empty field. WordPress fills in the default when it reads the block, so the saved markup needs it too.
+    const parallaxSpeed = attrs.parallaxSpeed ?? metadata.attributes.parallaxSpeed.default;
+
+    // We have to check for an empty string, because 0 value is also valid.
+    if (parallaxSpeed !== '') {
+      result.parallaxSpeed = parallaxSpeed;
     }
 
     result.parallaxMobile = attrs.parallaxMobile;

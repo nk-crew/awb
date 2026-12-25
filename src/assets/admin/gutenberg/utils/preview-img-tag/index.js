@@ -1,6 +1,7 @@
 import cleanImgTag from '../clean-img-tag';
 
-const TAGS = ['picture', 'source', 'img'];
+// A pattern background is a div with a background image.
+const TAGS = ['picture', 'source', 'img', 'div'];
 const ATTRIBUTES = [
   'src',
   'srcset',
@@ -15,14 +16,14 @@ const ATTRIBUTES = [
 ];
 
 /**
- * Get the image of a saved tag for the editor preview: the picture or img and nothing else around it.
+ * Get the image of a saved tag for the editor preview: the picture, img or div and nothing else around it.
  *
  * @param {string} str - saved image tag.
  * @return {string} - image tag, empty when there is none.
  */
 export default function previewImgTag(str) {
   const { body } = new window.DOMParser().parseFromString(cleanImgTag(str), 'text/html');
-  const image = body.querySelector('picture, img');
+  const image = body.querySelector('picture, img, div');
 
   if (!image) {
     return '';
