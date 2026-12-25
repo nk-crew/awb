@@ -20,6 +20,7 @@ import iconVerticalCenter from './icons/vertical-center.svg';
 import iconVerticalTop from './icons/vertical-top.svg';
 import iconVerticalBottom from './icons/vertical-bottom.svg';
 import cleanImgTag from './utils/clean-img-tag';
+import previewImgTag from './utils/preview-img-tag';
 
 /**
  * WordPress Dependencies
@@ -614,7 +615,9 @@ export function RenderInspectorControls(props) {
               <PanelBody
                 title={
                   __('Parallax') +
-                  (parallax && parallaxSpeed !== '' ? ` (${parallax} ${parallaxSpeed})` : '')
+                  (parallax && (parallaxSpeed ?? '') !== ''
+                    ? ` (${parallax} ${parallaxSpeed})`
+                    : '')
                 }
                 initialOpen={false}
               >
@@ -653,11 +656,13 @@ export function RenderInspectorControls(props) {
                     <TextControl
                       label={__('Speed')}
                       type="number"
-                      value={parallaxSpeed}
+                      value={parallaxSpeed ?? ''}
                       step="0.1"
                       min="-1"
                       max="2"
-                      onChange={(v) => setAttributes({ parallaxSpeed: parseFloat(v) })}
+                      onChange={(v) =>
+                        setAttributes({ parallaxSpeed: v === '' ? undefined : parseFloat(v) })
+                      }
                       help={__('Provide number from -1.0 to 2.0')}
                     />
                     <ToggleControl
@@ -766,6 +771,7 @@ export function RenderEditorPreview({ attributes, clientId }) {
 
   let previewHTML = '';
   let jarallaxSrc = '';
+  let featuredImage = null;
 
   if (type === 'image' || type === 'video' || type === 'yt_vm_video') {
     if (selectedImageUrl) {
@@ -776,13 +782,20 @@ export function RenderEditorPreview({ attributes, clientId }) {
       jarallaxSrc = featuredImageId ? featuredImageUrl || '' : AWBGutenbergData.placeholder_url;
 
       if (jarallaxSrc) {
-        previewHTML = `<img src="${jarallaxSrc}" class="jarallax-img" alt="" style="object-fit: ${
-          imageBackgroundSize || 'cover'
-        };object-position: ${imageBackgroundPosition || '50% 50%'};">`;
+        featuredImage = (
+          <img
+            src={jarallaxSrc}
+            className="jarallax-img"
+            alt=""
+            style={{
+              objectFit: imageBackgroundSize || 'cover',
+              objectPosition: imageBackgroundPosition || '50% 50%',
+            }}
+          />
+        );
       }
     } else if (imageTag) {
-      // Prepare safe image output.
-      previewHTML = cleanImgTag(imageTag);
+      previewHTML = previewImgTag(imageTag);
 
       // Fallback image src from saved img tag string.
       // While `selectedImageUrl` is in loading state, we can display the saved image.
@@ -796,7 +809,6 @@ export function RenderEditorPreview({ attributes, clientId }) {
       }
     } else if (type === 'yt_vm_video' && videoPosterPreview) {
       jarallaxSrc = videoPosterPreview;
-      previewHTML = `<img src="${videoPosterPreview}" class="jarallax-img" alt="" style="object-fit: cover;object-position: 50% 50%;">`;
     }
   }
 
@@ -819,15 +831,22 @@ export function RenderEditorPreview({ attributes, clientId }) {
           } ${jarallaxParams.imgRepeat || ''}`}
           {...jarallaxParams}
         />
-      ) : (
+      ) : null}
+      {!useJarallax && featuredImage ? (
+        <div key="featured" className="awb-gutenberg-preview-block-inner">
+          {featuredImage}
+        </div>
+      ) : null}
+      {!useJarallax && !featuredImage ? (
         <div
+          key="image"
           className="awb-gutenberg-preview-block-inner"
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{
             __html: previewHTML,
           }}
         />
-      )}
+      ) : null}
       {color ? <div className="nk-awb-overlay" style={{ background: color }} /> : ''}
       <EditorStyles
         styles={`

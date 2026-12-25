@@ -123,6 +123,12 @@ function prepareMouseParallax($el) {
   }
 
   const $inner = $el.querySelector(':scope > .nk-awb-inner');
+
+  // A color background, or an overlay without an image or a video.
+  if (!$inner) {
+    return;
+  }
+
   const size = parseFloat($el.getAttribute('data-awb-mouse-parallax-size')) || 30;
   const speed = parseFloat($el.getAttribute('data-awb-mouse-parallax-speed')) || 10000;
 
