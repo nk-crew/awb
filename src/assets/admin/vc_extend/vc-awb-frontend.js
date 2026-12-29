@@ -68,12 +68,17 @@ $(() => {
     // add edit control attribute
     $icon.attr('data-vc-control', 'edit');
 
-    // insert overlay color
-    $icon.html(
-      `<span class="vc_control-awb-overlay" style="background-color: ${
-        params.awb_color || 'transparent'
-      };"></span>`
-    );
+    // insert overlay color.
+    // Set the color through the style property so the value stays a color and
+    // cannot add markup or attributes to the indicator.
+    $icon
+      .empty()
+      .append(
+        $('<span class="vc_control-awb-overlay">').css(
+          'background-color',
+          params.awb_color || 'transparent'
+        )
+      );
 
     // update image thumbnail
     $icon.css('background-image', '');
