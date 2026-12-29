@@ -22,6 +22,22 @@ const {
 const useInnerBlocksProps = __stableUseInnerBlocksProps || __experimentalUseInnerBlocksProps;
 
 /**
+ * Escape a value for use inside a double-quoted HTML attribute.
+ * A normal color or gradient has none of these characters, so its markup is
+ * unchanged; a value with a quote can no longer close the attribute.
+ *
+ * @param {string} value - attribute value.
+ * @return {string} - escaped value.
+ */
+function escapeHtmlAttribute(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+/**
  * Change attributes to data-attributes.
  * Example:
  * parallaxSpeed --> data-awb-parallax-speed
@@ -129,7 +145,9 @@ export default function BlockSave(props) {
   // awb wrap inner html
   let wrapHTML = '';
   if (color) {
-    wrapHTML += `<div class="nk-awb-overlay" style="background: ${color};"></div>`;
+    wrapHTML += `<div class="nk-awb-overlay" style="background: ${escapeHtmlAttribute(
+      color
+    )};"></div>`;
   }
   if (useFeaturedImage || resultImg || resultAtts.video) {
     const opacityStyle =
