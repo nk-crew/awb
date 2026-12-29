@@ -2,8 +2,7 @@ import { maybeDecode } from '../encode-decode';
 
 const cache = {};
 
-// A background image fragment is a picture, an img, or a div (pattern
-// background), with these presentational attributes and nothing else.
+// A background image is a picture, an img, or a div (pattern background).
 const ALLOWED_TAGS = ['picture', 'source', 'img', 'div'];
 const ALLOWED_ATTRIBUTES = [
   'src',
@@ -19,80 +18,60 @@ const ALLOWED_ATTRIBUTES = [
 ];
 
 /**
- * Is the attribute an event handler or a source with a script-like scheme.
+ * Keep only a complete image fragment.
  *
- * @param {string} name  - attribute name.
- * @param {string} value - attribute value.
- * @return {boolean} - true when the attribute can run script.
+ * Markup that is already one is returned as is, not re-serialized, because the
+ * editor compares it with the saved post byte for byte.
+ *
+ * @param {string} str - image markup.
+ * @return {string} - image markup.
  */
-function isUnsafeAttribute(name, value) {
-  const lowerName = name.toLowerCase();
+function keepImageMarkup(str) {
+  // Parse it inside a div, as it is saved. The text before the div keeps the
+  // body in place, and the hr after it shows that the markup ended by itself.
+  const { documentElement, body } = new window.DOMParser().parseFromString(
+    `<!DOCTYPE html><body>.<div>${str}</div><hr>`,
+    'text/html'
+  );
+  const wrapper = body.firstElementChild;
+  const elements = Array.from(wrapper.querySelectorAll('*'));
 
-  if (lowerName.startsWith('on')) {
-    return true;
+  const isImageMarkup =
+    !documentElement.hasAttributes() &&
+    !body.hasAttributes() &&
+    body.children.length === 2 &&
+    body.lastElementChild.localName === 'hr' &&
+    elements.every(
+      (element) =>
+        ALLOWED_TAGS.includes(element.localName) &&
+        !element.getAttributeNames().some((name) => name.startsWith('on'))
+    );
+
+  if (isImageMarkup) {
+    return str;
   }
 
-  return (
-    (lowerName === 'src' || lowerName === 'srcset') && /^\s*(?:javascript|data):/i.test(value || '')
-  );
-}
-
-/**
- * Walk the parsed fragment and report whether it holds only allowed elements
- * and no script-bearing attribute.
- *
- * @param {HTMLElement} root - parsed body.
- * @return {boolean} - true when nothing in the fragment can run script.
- */
-function isSafeMarkup(root) {
-  return !Array.from(root.querySelectorAll('*')).some((element) => {
-    if (!ALLOWED_TAGS.includes(element.localName)) {
-      return true;
-    }
-
-    return element
-      .getAttributeNames()
-      .some((name) => isUnsafeAttribute(name, element.getAttribute(name)));
-  });
-}
-
-/**
- * Remove every element and attribute that is not on the allow-list, so the
- * remaining fragment is only a picture, img, or div with safe attributes.
- *
- * @param {HTMLElement} root - parsed body.
- */
-function sanitizeMarkup(root) {
-  Array.from(root.querySelectorAll('*')).forEach((element) => {
+  elements.forEach((element) => {
     if (!ALLOWED_TAGS.includes(element.localName)) {
       element.remove();
       return;
     }
 
     element.getAttributeNames().forEach((name) => {
-      if (
-        !ALLOWED_ATTRIBUTES.includes(name.toLowerCase()) ||
-        isUnsafeAttribute(name, element.getAttribute(name))
-      ) {
+      if (!ALLOWED_ATTRIBUTES.includes(name)) {
         element.removeAttribute(name);
       }
     });
   });
+
+  return wrapper.innerHTML;
 }
 
 /**
- * Escape and fix a string containing an img tag.
- *
- * The regular-expression cleanup below keeps the output for an image saved by
- * earlier versions byte-for-byte the same, so those blocks stay valid in the
- * editor. It cannot reach an element it does not rewrite (for example `<svg>`,
- * `<iframe>`, or `<img/...>` with no space), so afterwards the result is parsed
- * and, only when it still holds a disallowed element, an event-handler
- * attribute, or a script-scheme source, re-serialized with just the allowed
- * tags and attributes. Legitimate image markup is returned unchanged.
+ * Escape and fix string containing img tag.
  *
  * @param {string} str - string.
- * @return {string} - safe string.
+ * @return {string} - escaped string.
  */
 export default function cleanImgTag(str) {
   // return cached string.
@@ -144,18 +123,7 @@ export default function cleanImgTag(str) {
     return `<img ${safeAttributes}>`;
   });
 
-  // Safety net for markup the regex above cannot reach. Parse the result and,
-  // only when it still holds something unsafe, keep just the allow-listed
-  // tags and attributes. Safe markup is left exactly as the cleanup produced
-  // it, so existing blocks stay byte-for-byte the same.
-  if (typeof window !== 'undefined' && window.DOMParser) {
-    const { body } = new window.DOMParser().parseFromString(result, 'text/html');
-
-    if (!isSafeMarkup(body)) {
-      sanitizeMarkup(body);
-      result = body.innerHTML;
-    }
-  }
+  result = keepImageMarkup(result);
 
   // save to cache.
   cache[str] = result;
